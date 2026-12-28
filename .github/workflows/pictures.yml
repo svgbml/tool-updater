@@ -1,0 +1,19 @@
+# Only starts by hand. Makes the README pictures again and commits them.
+name: Pictures
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  pictures:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File demo.ps1
+      - shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs
+          git diff --cached --quiet || { git commit -qm 'Update pictures'; git push; }

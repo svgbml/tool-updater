@@ -1,0 +1,16 @@
+name: Test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Engine
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File test.ps1
+      - name: Window
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File demo.ps1 -Out "%RUNNER_TEMP%"

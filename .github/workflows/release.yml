@@ -1,0 +1,25 @@
+# Only starts by hand. Publishes the version in version.txt with the lines in notes.md.
+# The zip holds a real git clone, so the unzipped program can update itself like every other tool.
+name: Release
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File test.ps1
+      - shell: bash
+        run: |
+          VERSION=$(tr -d '\r\n' < version.txt)
+          mkdir -p "$RUNNER_TEMP/zip" && cd "$RUNNER_TEMP/zip"
+          git clone -q --branch main "https://github.com/$GITHUB_REPOSITORY" tool-updater
+          test "$(git -C tool-updater rev-parse HEAD)" = "$GITHUB_SHA"
+          rm -f tool-updater/.git/hooks/*
+          7z a -tzip Tool-Updater.zip tool-updater > /dev/null
+          gh release create "v$VERSION" Tool-Updater.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file tool-updater/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

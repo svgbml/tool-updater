@@ -1,0 +1,3 @@
+- Werkt met één klik alle git-mappen in een map bij
+- Mappen met eigen wijzigingen of eigen commits blijven zoals ze zijn, met de reden erbij
+- Nederlands en Engels
