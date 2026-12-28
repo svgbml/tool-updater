@@ -206,6 +206,7 @@ $ui.Restart.Add_Click({ $app.Restart = $true; $window.Close() })
 $window.Add_ContentRendered({ if (-not $app.Found -and -not $app.Message) { Start-Run } })
 $window.Add_Closing({ if ($app.Run) { $app.Run.Stop.Value = $true; $timer.Stop() } })
 
+if ($Shot) { $window.Height = 900 }
 $ui.Headline.Text = $Text[$Language].looking
 $window.Title = $Text[$Language].title
 [void]$window.ShowDialog()

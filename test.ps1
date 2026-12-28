@@ -135,9 +135,11 @@ try {
     Check 'address cannot be reached' (Get-FetchProblem $r) 'offline'
     [void](G $t.Dir remote remove origin)
     Check 'not linked to GitHub' (Update-Repository $t.Dir).State 'noremote'
-    foreach ($m in "fatal: Authentication failed for 'x'", "fatal: could not read Username for 'https://github.com': terminal prompts disabled", "remote: Repository not found.`nfatal: repository 'x' not found", "fatal: unable to access 'x': The requested URL returned error: 403") {
+    foreach ($m in "fatal: Authentication failed for 'x'", "fatal: could not read Username for 'https://github.com': terminal prompts disabled", "fatal: unable to access 'x': The requested URL returned error: 403") {
         Check "sign-in problem: $($m.Substring(0, 24))" (Get-FetchProblem ([pscustomobject]@{ TimedOut = $false; Err = $m })) 'login'
     }
+
+    Check 'repository does not exist' (Get-FetchProblem ([pscustomobject]@{ TimedOut = $false; Err = "remote: Repository not found.`nfatal: repository 'x' not found" })) 'missing'
 
     # Finding folders, worktrees that share a store, and the whole run at once
     $two = Join-Path $base 'tweede'; [void](New-Item -ItemType Directory $two, (Join-Path $two 'Groep'), (Join-Path $two 'losse map'))

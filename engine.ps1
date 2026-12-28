@@ -85,7 +85,8 @@ function Get-StoreKey([string]$Path) {
 function Get-FetchProblem($Fetch) {
     if ($Fetch.TimedOut) { return 'slow' }
     if ($Fetch.Err -match "couldn't find remote ref") { return 'gone' }
-    if ($Fetch.Err -match 'Authentication failed|could not read (Username|Password)|terminal prompts disabled|Permission denied|error: 40[13]|[Rr]epository .*not found|interactivity has been disabled') { return 'login' }
+    if ($Fetch.Err -match '[Rr]epository .*not found|does not appear to be a git repository') { return 'missing' }
+    if ($Fetch.Err -match 'Authentication failed|could not read (Username|Password)|terminal prompts disabled|Permission denied|error: 40[13]|interactivity has been disabled') { return 'login' }
     if ($Fetch.Err -match 'Could not resolve|Failed to connect|Couldn.t connect|Connection (refused|reset|timed out)|Network is unreachable|Recv failure|schannel|SSL') { return 'offline' }
     return 'error'
 }
