@@ -167,6 +167,10 @@ try {
     $used += @([regex]::Matches($engine, "& \`$done '(\w+)'|return '(\w+)'") | ForEach-Object { $_.Groups[1].Value + $_.Groups[2].Value } | Where-Object { $_ -notin 'updated', 'current', 'waiting' })
     Check 'words the program uses' (@($used | Sort-Object -Unique | Where-Object { -not $Text.nl.ContainsKey($_) }) -join ', ') ''
     Check 'reason is filled in' (Get-Reason $Text.en ([pscustomobject]@{ State = 'split'; Ahead = 1; Behind = 2 })) 'This folder and GitHub each have commits of their own (1 here, 2 on GitHub). Merge them yourself.'
+    foreach ($l in 'nl', 'en') {
+        $body = [Uri]::UnescapeDataString((Get-FeedbackLink $Text[$l] $l).Split('=')[1])
+        Check "feedback holds only name, version and language ($l)" ($body -split "---`n")[1] "tool-updater $([System.IO.File]::ReadAllText((Join-Path $PSScriptRoot 'version.txt')).Trim())`n$l`n"
+    }
     Check 'quoting' ((ConvertTo-Argument 'a b\'), (ConvertTo-Argument 'a"b'), (ConvertTo-Argument 'ab') -join ' ') '"a b\\" "a\"b" ab'
 }
 finally { Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue }
