@@ -50,7 +50,7 @@ if (-not $Root -or -not (Test-Path -LiteralPath $Root)) { $Root = Split-Path $PS
     <Border DockPanel.Dock="Bottom" BorderBrush="#CBD6D0" BorderThickness="0,1,0,0" Padding="32,14">
       <DockPanel>
         <Button x:Name="Other" DockPanel.Dock="Right" Margin="0" BorderThickness="0"/>
-        <WrapPanel><Button x:Name="Again" Background="#1C6B4A" BorderBrush="#1C6B4A" Foreground="White"/><Button x:Name="Folder"/><Button x:Name="Shortcut"/></WrapPanel>
+        <WrapPanel><Button x:Name="Again" Background="#1C6B4A" BorderBrush="#1C6B4A" Foreground="White"/><Button x:Name="Folder"/><Button x:Name="Shortcut"/><Button x:Name="Feedback"/></WrapPanel>
       </DockPanel>
     </Border>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="List" Margin="32,0,32,24"/></ScrollViewer>
@@ -59,7 +59,7 @@ if (-not $Root -or -not (Test-Path -LiteralPath $Root)) { $Root = Split-Path $PS
 '@
 $window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $ui = @{}
-foreach ($n in 'Page', 'Headline', 'Sub', 'Cells', 'SelfBar', 'Restart', 'SelfText', 'Other', 'Again', 'Folder', 'Shortcut', 'List') { $ui[$n] = $window.FindName($n) }
+foreach ($n in 'Page', 'Headline', 'Sub', 'Cells', 'SelfBar', 'Restart', 'SelfText', 'Other', 'Again', 'Folder', 'Shortcut', 'Feedback', 'List') { $ui[$n] = $window.FindName($n) }
 $brush = @{}
 foreach ($c in @{ wait = '#D5DED9'; current = '#8FA79B'; updated = '#1C6B4A'; skipped = '#C4641A'; soft = '#4C5D54'; line = '#CBD6D0' }.GetEnumerator()) { $brush[$c.Key] = [Windows.Media.BrushConverter]::new().ConvertFromString($c.Value) }
 
@@ -104,7 +104,7 @@ function Show-State {
     $ui.Again.Content = if ($busy) { $w.stop } else { $w.again }
     $ui.Again.IsEnabled = -not ($busy -and $app.Stopped)
     $ui.Folder.Content = $w.folder; $ui.Folder.IsEnabled = -not $busy
-    $ui.Shortcut.Content = $w.shortcut; $ui.Other.Content = $w.other
+    $ui.Shortcut.Content = $w.shortcut; $ui.Feedback.Content = $w.feedback; $ui.Feedback.ToolTip = $w.feedbackTip; $ui.Other.Content = $w.other
     $ui.SelfText.Text = $w.restart; $ui.Restart.Content = $w.restartButton
     $self = $app.Results.Values | Where-Object { $_.Path -eq $PSScriptRoot -and $_.State -eq 'updated' }
     $ui.SelfBar.Visibility = if ($self -and -not $busy) { 'Visible' } else { 'Collapsed' }
@@ -202,6 +202,8 @@ $ui.Shortcut.Add_Click({
     }
     catch { $ui.Shortcut.Content = $Text[$Language].failed }
 })
+# Opens a prefilled GitHub issue in the browser. Only the name, the version and the language go in: no folders and no results.
+$ui.Feedback.Add_Click({ Start-Process (Get-FeedbackLink $Text[$Language] $Language) })
 $ui.Restart.Add_Click({ $app.Restart = $true; $window.Close() })
 $window.Add_ContentRendered({ if (-not $app.Found -and -not $app.Message) { Start-Run } })
 $window.Add_Closing({ if ($app.Run) { $app.Run.Stop.Value = $true; $timer.Stop() } })

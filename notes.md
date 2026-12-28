@@ -1,3 +1,1 @@
-- Werkt met één klik alle git-mappen in een map bij
-- Mappen met eigen wijzigingen of eigen commits blijven zoals ze zijn, met de reden erbij
-- Nederlands en Engels
+- Er is een knop Feedback om een probleem of idee te melden op GitHub. Je ziet de tekst voordat je iets verstuurt.

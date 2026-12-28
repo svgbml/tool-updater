@@ -6,7 +6,8 @@ $Text = @{
         rest = '{0} al bij, {1} overgeslagen'
         again = 'Opnieuw'; stop = 'Stoppen'; stopping = 'Laatste mappen afmaken'; stopped = 'Gestopt: {0} van {1} mappen bekeken'
         folder = 'Andere map'; shortcut = 'Snelkoppeling op bureaublad'; made = 'Snelkoppeling gemaakt'; failed = 'Snelkoppeling maken is niet gelukt'
-        open = 'Map openen'; other = 'English'
+        open = 'Map openen'; other = 'English'; feedback = 'Feedback'; feedbackTip = 'Opent een bericht op GitHub met alleen de naam en versie van dit programma en de taal ingevuld. Je leest het na en verstuurt het zelf.'
+        feedbackBody = "**Wat gaat er mis, of wat mis je?**`n`n`n`n_Iedereen kan dit lezen. Zet er geen gegevens van jezelf of anderen in._`n`n---`n"
         partSkipped = 'Overgeslagen, er is niets aan veranderd'; partUpdated = 'Bijgewerkt'; partCurrent = 'Al bij'; partPlain = 'Mappen zonder git'
         own = '{0} (eigen wijzigingen)'; unsent = '{0} (nog niet naar GitHub gestuurd)'
         commits1 = '1 wijziging'; commitsN = '{0} wijzigingen'; more = 'en nog {0}'
@@ -38,7 +39,8 @@ $Text = @{
         rest = '{0} already up to date, {1} skipped'
         again = 'Run again'; stop = 'Stop'; stopping = 'Finishing the last folders'; stopped = 'Stopped: {0} of {1} folders checked'
         folder = 'Other folder'; shortcut = 'Add desktop shortcut'; made = 'Shortcut added'; failed = 'Could not add the shortcut'
-        open = 'Open folder'; other = 'Nederlands'
+        open = 'Open folder'; other = 'Nederlands'; feedback = 'Feedback'; feedbackTip = 'Opens a message on GitHub with only the name and version of this program and the language filled in. You read it and send it yourself.'
+        feedbackBody = "**What goes wrong, or what is missing?**`n`n`n`n_Everyone can read this. Do not include data about yourself or others._`n`n---`n"
         partSkipped = 'Skipped, nothing in them was changed'; partUpdated = 'Updated'; partCurrent = 'Already up to date'; partPlain = 'Folders without git'
         own = '{0} (your own changes)'; unsent = '{0} (not sent to GitHub yet)'
         commits1 = '1 change'; commitsN = '{0} changes'; more = 'and {0} more'
@@ -64,6 +66,11 @@ $Text = @{
         slow = 'GitHub took too long. Run the updater again.'
         error = 'Git reported an error: {0}'
     }
+}
+
+function Get-FeedbackLink($Words, $Language) {
+    $version = ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'version.txt'))).Trim()
+    return 'https://github.com/svgbml/tool-updater/issues/new?body=' + [Uri]::EscapeDataString("$($Words.feedbackBody)tool-updater $version`n$Language`n")
 }
 
 function Get-Reason($Words, $Result) {
